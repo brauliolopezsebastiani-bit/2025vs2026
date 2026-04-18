@@ -159,7 +159,7 @@ tr:last-child td{border-bottom:none}
 
   <!-- NOTA EQUIPO -->
   <div class="nota">
-    ℹ️ <span>El comparativo de <strong>TOTAL GENERAL</strong> muestra una caída aparente de -8.5% principalmente por la ausencia de ventas de <strong>EQUIPO</strong> en 2026. Sin considerar EQUIPO, el resto de clases creció <strong>+17.4%</strong>.</span>
+    ℹ️ <span>En <strong>2025</strong> se vendió EQUIPO por <strong>$216,102 USD</strong> (solo en Enero). En <strong>2026 NO hay ventas de EQUIPO</strong>. El total general baja -8.5% por este motivo. Comparando solo Aceros + Repuestos + Sostenimiento (base comparable), el crecimiento real es <strong>+25.7%</strong>.</span>
   </div>
 
   <!-- CHART ROW 1: TOTAL + BARRAS -->
@@ -285,18 +285,38 @@ function totSinEq(yr){ return ["ACEROS","REPUESTOS","SOSTENIMIENTO"].reduce((s,c
 
 // ── SUMMARY BAR ──────────────────────────────────────────────────────────────
 function renderSummary(){
-  const t25=totGen("2025"), t26=totGen("2026");
-  const t25se=totSinEq("2025"), t26se=totSinEq("2026");
-  const vTot=pct(t26,t25), vSe=pct(t26se,t25se);
+  // 2025: incluye EQUIPO ($216,101.70). 2026: NO tiene EQUIPO.
+  const t25=totGen("2025");          // $793,897 (con equipo)
+  const t26=totGen("2026");          // $726,151 (sin equipo, porque no hubo)
+  const t25se=totSinEq("2025");      // $577,796 (2025 sin equipo)
+  const t26se=totSinEq("2026");      // $726,151 (2026 = mismo total, no hubo equipo)
+
+  // Variación total (incluye impacto de ausencia de equipo en 2026)
+  const vTot=pct(t26,t25);           // -8.5% (caída por ausencia de equipo)
+  // Variación comparable (excluye equipo de ambos años para comparar manzanas con manzanas)
+  const vComparable=pct(t26se,t25se);// +25.7% (crecimiento real sin equipo)
+
   const ac25=totClase("2025","ACEROS"), ac26=totClase("2026","ACEROS");
   const so25=totClase("2025","SOSTENIMIENTO"), so26=totClase("2026","SOSTENIMIENTO");
   const re25=totClase("2025","REPUESTOS"), re26=totClase("2026","REPUESTOS");
+  const eq25=totClase("2025","EQUIPO"); // $216,101.70 — solo en 2025
 
   document.getElementById("sumbar").innerHTML=`
-    <div class="sitem"><div class="slbl">Total 2025 (ENE–MAR)</div><div class="sval">${fmtK(t25)}</div></div>
-    <div class="sitem" style="border-left:3px solid var(--yellow)"><div class="slbl">Total 2026 (ENE–MAR)</div><div class="sval">${fmtK(t26)}<span class="${+vTot>=0?'sup':'sdn'}">${+vTot>=0?'↑':'↓'}${Math.abs(+vTot)}%</span></div></div>
-    <div class="sitem"><div class="slbl">Sin Equipo 2025</div><div class="sval">${fmtK(t25se)}</div></div>
-    <div class="sitem" style="border-left:3px solid var(--green)"><div class="slbl">Sin Equipo 2026</div><div class="sval">${fmtK(t26se)}<span class="${+vSe>=0?'sup':'sdn'}">${+vSe>=0?'↑':'↓'}${Math.abs(+vSe)}%</span></div></div>
+    <div class="sitem">
+      <div class="slbl">Total 2025 (con Equipo)</div>
+      <div class="sval">${fmtK(t25)}</div>
+      <div style="font-size:9px;opacity:.5;margin-top:2px">Incl. Equipo ${fmtK(eq25)}</div>
+    </div>
+    <div class="sitem" style="border-left:3px solid var(--yellow)">
+      <div class="slbl">Total 2026 (sin Equipo)</div>
+      <div class="sval">${fmtK(t26)}<span class="${+vTot>=0?'sup':'sdn'}">${+vTot>=0?'↑':'↓'}${Math.abs(+vTot)}%</span></div>
+      <div style="font-size:9px;opacity:.5;margin-top:2px">vs 2025 total</div>
+    </div>
+    <div class="sitem" style="border-left:3px solid var(--green)">
+      <div class="slbl">Comparable (sin Equipo ambos)</div>
+      <div class="sval">${fmtK(t25se)} → ${fmtK(t26se)}<span class="${+vComparable>=0?'sup':'sdn'}">${+vComparable>=0?'↑':'↓'}${Math.abs(+vComparable)}%</span></div>
+      <div style="font-size:9px;opacity:.5;margin-top:2px">2025 sin equipo vs 2026</div>
+    </div>
     <div class="sitem"><div class="slbl">Aceros 2026</div><div class="sval">${fmtK(ac26)}<span class="${+pct(ac26,ac25)>=0?'sup':'sdn'}">${+pct(ac26,ac25)>=0?'↑':'↓'}${Math.abs(+pct(ac26,ac25))}%</span></div></div>
     <div class="sitem"><div class="slbl">Sostenimiento 2026</div><div class="sval">${fmtK(so26)}<span class="${+pct(so26,so25)>=0?'sup':'sdn'}">${+pct(so26,so25)>=0?'↑':'↓'}${Math.abs(+pct(so26,so25))}%</span></div></div>
     <div class="sitem"><div class="slbl">Repuestos 2026</div><div class="sval">${fmtK(re26)}<span class="${+pct(re26,re25)>=0?'sup':'sdn'}">${+pct(re26,re25)>=0?'↑':'↓'}${Math.abs(+pct(re26,re25))}%</span></div></div>
@@ -534,4 +554,10 @@ renderCharts();
 renderTable();
 </script>
 </body>
-</html>
+</html><!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>POWER para EPIROC | 2025 vs 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/l
